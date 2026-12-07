@@ -113,6 +113,48 @@ export default function App() {
   // Laskee skaalauksen pylväsdiagrammille
   const minHistRate = history.length ? Math.min(...history.map((h) => h.rate)) : 0;
   const maxHistRate = history.length ? Math.max(...history.map((h) => h.rate)) : 1;
+
+  return (
+    <div className='min-h-screen bg-[#060b14] text-slate-100 font-sans selection:bg-emerald-500/30 selection:text-emerald-200'>
+      <header className='sticky top-0 z-30 bg-[#060b14]/90 backdrop-blur-md border-b border-slate-800/80'>
+      <div className='max-w-5xl mx-auto px-6 py-4 flex items-center justify-between'>
+        <div className='flex items-center gap-3'>
+          <div className='w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-slate-950 font-black text-lg'>
+            €/$
+          </div>
+          <div>
+            <h1 className='text-xl font-bold tracking-tight text-white leading-none'>
+              ValuuttaVahti
+            </h1>
+            <span className='text-[10px] font-semibold tracking-widest uppercase text-emerald-400'>
+              Reaaliaikainen valuuttamuunnin
+            </span>
+          </div>
+        </div>
+        {ratesData?.date && (
+          <div className='text-xs text-slate-400 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-full'>
+            EKP kurssipäivä: <span className='text-slate-200 font-medium'>{ratesData.data}</span>
+          </div>
+        )}
+      </div>
+      </header>
+      <main className='max-w-5xl mx-auto px-6 py-8 space-y-8'>
+        <section className='relative rounded-3xl border border-slate-800/90 bg-gradient-to-b from-[#0d1522] to-[#090e18] p-6 sm:p-10 shadow-2xl'>
+          <div className='mb-6'>
+            <h2 className='text-2xl sm:text-3xl font-extrabold text-white mb-2'>
+              Muunna valuuttoja{' '}
+              <span className='bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent'>
+                ajantasaisilla kursseilla
+              </span>
+            </h2>
+            <p className='text-sm text-slate-400'>
+              Syötä summa ja valitse valuutat. Tiedot haetaan suoraan Euroopan keskuspankin tiedoista.
+            </p>
+          </div>
+        </section>
+      </main>
+
+    </div>
 }
 
 
