@@ -151,7 +151,139 @@ export default function App() {
               Syötä summa ja valitse valuutat. Tiedot haetaan suoraan Euroopan keskuspankin tiedoista.
             </p>
           </div>
+          {error && (
+            <div className='mb-6 p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm'>
+              Virhe: {error}
+            </div>
+          )}
+          <div className='grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 items-end'>
+            <div className='space-y-2'>
+              <label className='block text-xs font-medium text-slate-400 uppercase tracking-wider'>
+                Muunnettava summa
+              </label>
+              <div className='flex bg-[#060911] border border-slate-700/80 focus-within:border-emerald-500 rounded-2xl overflow-hidden transition'>
+                <input 
+                  type="text"
+                  min="0"
+                  step="any"
+                  value={amout}
+                  onChange={(e) => setAmout(e.target.value)} 
+                  className='w-full bg-transparent px-4 py-3.5 text-xl font-bold text-white focus:outline-none'
+                  placeholder='0.00'
+                />
+                <select
+                  value={fromCurrency}
+                  onChange={(e) => setFromCurrency(e.target.value)}
+                  className='bg-slate-900 border-l border-slate-800 px-4 py-3.5 font-bold text-emerald-400 focus:outline-none cursor-pointer'
+                >
+                  {availableCurrencies.map((code) => (
+                    <option key={code} value={code}>
+                      {code} {CURRENCY_NAMES[code] ? `- ${CURRENCY_NAMES[code]}` : '' }
+                    </option>
+                  ))} 
+                </select>
+              </div>
+            </div>
+            <div className='flex justify-center pb-1'>
+              <button
+                type='button'
+                onClick={handleSwap}
+                title='Vaihda valuutat päittäin'
+                className='w-12 h-12 rounded-2xl bg-slate-800/90 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-500/50 text-emerald-400 flex items-center justify-center text-lg font-bold transition cursor-pointer '
+              >
+                ⇄
+              </button>
+            </div>
+            <div className='space-y-2'>
+              <label className='block text-xs font-medium text-slate-400 uppercase tracking-wider'>
+                Tulos
+              </label>
+              <div className='flex bg-[#060911] border border-slate-700/80 rounded-2xl overflow-hidden'>
+                <div className='w-full px-4 py-3.5 text-xl font-bold text-emerald-300 truncate'>
+                  {loading ? '...' : convertedAmount}
+                </div>
+                <select
+                  value={toCurrency}
+                  onChange={(e) => setToCurrency(e.target.value)}
+                  className='bg-slate-900 border-l border-slate-800 px-4 py-3.5 font-bold text-cyan-400 focus:outline-none cursor-pointer'
+                 >
+                  {availableCurrencies.map((code) => (
+                    <option key={code} value={code}>
+                    {code} {CURRENCY_NAMES[code] ? `- ${CURRENCY_NAMES[code]}` : ''}
+                    </option>
+                  ))}
+                 </select>
+              </div>
+            </div>
+          </div>
+          <div className='mt-6 pt-6 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-4'>
+            <div className='text-sm text-slate-300'>
+              {currentRate && (
+                <>
+                  <span className='text-slate-400'>Vaihtokurssi: </span>
+                  <span className='font-bold text-white'>
+                    1 {fromCurrency} = {currentRate.toFixed(4)} {toCurrency}
+                  </span>
+                </> 
+              )}
+            </div>
+            <button
+              type='button'
+              onClick={handleSaveConversion}
+              className='px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-950 bg-gradient-to-r from-emerald-400 to-teal-400 hover:opacity-90 transition cursor-pointer shadow-lg shadow-emerald-500/15'
+            >
+              + Tallenna muunnos muistiin
+            </button>
+          </div>
         </section>
+        <div className='grid grid-cols-1 lg:grid-cols-2 gap-6'>
+          <section className='rounded-3xl border border-slate-800/90 bg-[#0b111c] p-6'>
+              <h3 className='text-base font-bold text-white mb-1'>
+                kurssikehitys ({fromCurrency} → {toCurrency})
+              </h3>
+              <p className='text-xs text-slate-400 mb-6'>Viimeisimmät noteeratut pankkipäivät</p>
+
+              {history.length > 0 ? (
+                <div className='space-y-3'>
+                  {history.map((item) => {
+                    const range = maxHistRate - minHistRate;
+                    const percentage = range === 0 ? 75 : 30 + ((item.rate - minHistRate) / range) * 70;
+                    return (
+                      <div key={item.date} className='flex items-center gap-3 text-xs'>
+                        <span className='w-24 text-slate-400 shrink-0'>{item.date}</span>
+                        <div className='flex-1 h-2.5 bg-slate-900 rounded-full overflow-hidden'>
+                          <div
+                            style={{ width: `${percentage}%`}}
+                            className='h-full bg-gradient-to-r from-emerald-500 to cyan-400 rounded-full transition-all duration-500'
+                            />
+                          </div>
+                          <span className='w-16 text-right font-mono font-semibold text-slate-200'>
+                            {item.rate.toFixed(4)}
+                          </span>
+                        </div>
+                      );
+                    })}
+                 </div>
+              ) : (
+                <p className='text-sm text-slate-500 py-8 text-center'>
+                  Valitse kaksi eri valuuttaa nähdäksesi kurssikehityksen.
+                </p>
+              )}
+          </section>
+          <section className='rounded-3xl border border-slate-800/90 bg-[#0b111c] p-6'>
+              <h3 className='text-base font-bold text-white mb-1'>
+                Suositut kurssit (1 {fromCurrency})
+              </h3>
+              <p className='text-xs text-slate-400 mb-6'>Klikkaa valuuttaa valitaksesi sen kohteeksi</p>
+
+              <div className='grid grid-cols-2 sm:grid-cols-3 gap-3'>
+                {POPULAR_TARGETS.filter((c) => c !== fromCurrency).map((code) => {
+                  const rate = ratesData?.rates?.[code];
+                })}
+              </div>
+          
+          </section>
+        </div>
       </main>
 
     </div>
