@@ -1,39 +1,43 @@
-//API perusosoite: Euroopan keskuspankin valuuttakurssi, ei vaadi API-avainta.
-const BASE_URL = 'https://api.frankfurter.app';
+// Viten kehityspalvelimen proxy-polku, joka ohjaa pyynnöt Frankfurter API:lle
+// (Euroopan keskuspankin valuuttakurssit, ei vaadi API-avainta)
+const BASE_URL = '/frankfurter';
 
-// Hakee ajantasaiset valuuttakurssit valitulle lähtövaluutalle.
+// Hakee ajantasaiset valuuttakurssit valitulle lähtövaluutalle
 export const getLatestRates = async (base = 'EUR') => {
-    // asynkronisen HTTP get-pyyntö lähetys rajapintaan.
-    const response = await fetch(`${BASE_URL}/latest?from=${base}`);
-    //Antaa virheen, HTTP-vastaus ei onnistu.
-    if (!response.ok) throw new Error('Valuuttakurssien haku epäonnistui');
-    return response.json(); //Vastaus json muotoon.
+  // Lähettää asynkronisen HTTP GET -pyynnön rajapintaan
+  const response = await fetch(`${BASE_URL}/latest?from=${base}`);
+
+  // Heittää virheen, jos HTTP-vastaus ei ole onnistunut
+  if (!response.ok) throw new Error('Valuuttakurssien haku epäonnistui');
+
+  // Jäsentää ja palauttaa vastauksen JSON-muodossa
+  return response.json();
 };
 
 // Hakee viimeisen 10 päivän kurssihistorian kahden valuutan välillä
 export const getHistoricalRates = async (base = 'EUR', target = 'USD') => {
-    // Jos lähtö, sekä kohdevaluutta ovat samat historiaa ei haeta.
-    if (base === target) return [];
+  // Jos lähtö- ja kohdevaluutta ovat samat, historiaa ei tarvitse hakea
+  if (base === target) return [];
 
-    //Laskee aikavälin: 10 päivää taaksepäin tähän päivään
-    const endDate = new Date();
-    const startDate = new Date();
-    startDate.setDate(endDate.getDate() - 10);
+  // Laskee aikavälin: 10 päivää taaksepäin tähän päivään
+  const endDate = new Date();
+  const startDate = new Date();
+  startDate.setDate(endDate.getDate() - 10);
 
-    // Muotoilee päivämäärän muotoon vuosi-kuukausi-päivä, jota API edellyttää.
-    const formatDate = (date) => date.toISOString().split('T')[0];
-    // Hakee kurssit aikaväliltä valitulle valuuttaparille
-    const response = await fetch(
-        `${BASE_URL}/${formatDate(startDate)}..${formatDate(endDate)}?from=${base}&to=${target}`
-    );
-    if (!response.ok) throw new Error('Historiatietojen haku epäonnistui');
+  // Muotoilee päivämäärän muotoon YYYY-MM-DD, jota rajapinta edellyttää
+  const formatDate = (date) => date.toISOString().split('T')[0];
 
-    const data = await response.json();
+  // Hakee kurssit aikaväliltä valitulle valuuttaparille
+  const response = await fetch(
+    `${BASE_URL}/${formatDate(startDate)}..${formatDate(endDate)}?from=${base}&to=${target}`
+  );
+  if (!response.ok) throw new Error('Historiatietojen haku epäonnistui');
 
-    // Muuttaa API:n palauttaman päivämäärä objektin siistiksi taulukoksi pylväsdiagrammia varten
-    return Object.entries(data.rates).map(([date, rates]) => ({
-        date,
-        rate: rates[target],
-    }));
+  const data = await response.json();
 
-}
+  // Muuttaa API:n palauttaman päivämääräobjektin siistiksi taulukoksi pylväsdiagrammia varten
+  return Object.entries(data.rates).map(([date, rates]) => ({
+    date,
+    rate: rates[target],
+  }));
+};
