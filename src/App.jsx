@@ -83,6 +83,12 @@ export default function App() {
     return [ratesData.base, ...Object.keys(ratesData.rates)].sort();
   }, [ratesData]);
 
+  const currentRate = useMemo(() => {
+    if (fromCurrency === toCurrency) return 1;
+    if (!ratesData || !ratesData.rates[toCurrency]) return null;
+    return ratesData.rates[toCurrency];
+  }, [ratesData, fromCurrency, toCurrency]);
+
   const convertedAmount = useMemo(() => {
     const num = parseFloat(amout);
     if (isNaN(num) || !currentRate) return '0.00';
@@ -133,7 +139,7 @@ export default function App() {
         </div>
         {ratesData?.date && (
           <div className='text-xs text-slate-400 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-full'>
-            EKP kurssipäivä: <span className='text-slate-200 font-medium'>{ratesData.data}</span>
+            EKP kurssipäivä: <span className='text-slate-200 font-medium'>{ratesData.date}</span>
           </div>
         )}
       </div>
@@ -254,7 +260,7 @@ export default function App() {
                         <div className='flex-1 h-2.5 bg-slate-900 rounded-full overflow-hidden'>
                           <div
                             style={{ width: `${percentage}%`}}
-                            className='h-full bg-gradient-to-r from-emerald-500 to cyan-400 rounded-full transition-all duration-500'
+                            className='h-full bg-gradient-to-r from-emerald-500 to-cyan-400 rounded-full transition-all duration-500'
                             />
                           </div>
                           <span className='w-16 text-right font-mono font-semibold text-slate-200'>
@@ -279,14 +285,68 @@ export default function App() {
               <div className='grid grid-cols-2 sm:grid-cols-3 gap-3'>
                 {POPULAR_TARGETS.filter((c) => c !== fromCurrency).map((code) => {
                   const rate = ratesData?.rates?.[code];
+                  return (
+                    <button
+                      key={code}
+                      type='button'
+                      onClick={() => setToCurrency(code)}
+                      className={`p-3.5 rounded-2xl border text-left transition cursor-pointer ${
+                        toCurrency === code
+                        ? 'bg-emerald-500/10 border-emerald-500/50'
+                        : 'bg-[#070b13] border-slate-800 hover:border-slate-700'
+                      }`}
+                    >
+                      <div className='text-xs font-bold text-emerald-400'>{code}</div>
+                      <div className='text-[11px] text-slate-400 truncate mb-1.5'>
+                        {CURRENCY_NAMES[code]}
+                      </div>
+                      <div className='text-sm font-mono font-bold text-white'>
+                        {rate ? rate.toFixed(4) : '-'}
+                      </div>
+                    </button>
+                  );
                 })}
               </div>
-          
           </section>
         </div>
+        {savedConversions.length > 0 && (
+          <section className='rounded-3xl border border-slate-800/90 bg-[#0b111c] p-6'>
+            <h3 className='text-base font-bold text-white mb-4'>Tallennetut muutokset</h3>
+            <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3'>
+              {savedConversions.map((item) => (
+                <div
+                  key={item.id}
+                  className='p-4 rounded-2xl bg-[#070b13] border border-slate-800 flex items-start justify-between gap-2'
+                
+                >
+                  <div>
+                    <div className='text-xs text-slate-400 mb-1'>{item.date}</div>
+                    <div className='text-sm font-bold text-white'>
+                      {item.amout} {item.from} = {' '}
+                      <span className='text-emerald-400'>
+                        {item.result} {item.to}
+                      </span>
+                    </div>
+                    <div className='text-[11px] text-slate-500 mt-1'>
+                      kurssi: {item.rate.toFixed(4)}
+                    </div>
+                  </div>
+                  <button
+                    type='button'
+                    onClick={() => removeSaved(item.id)}
+                    className='text-slate-500 hover:text-rose-400 text-xs cursor-pointer'
+                    title="Poista"
+                  >
+                   ✕ 
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
-
     </div>
+  );
 }
 
 
