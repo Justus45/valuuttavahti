@@ -125,15 +125,15 @@ export default function App() {
       <header className='sticky top-0 z-30 bg-[#060b14]/90 backdrop-blur-md border-b border-slate-800/80'>
       <div className='max-w-5xl mx-auto px-6 py-4 flex items-center justify-between'>
         <div className='flex items-center gap-3'>
-          <div className='w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-slate-950 font-black text-lg'>
-            €/$
+          <div className='w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center shadow-sm text-slate-950 font-black text-lg'>
+            $
           </div>
           <div>
             <h1 className='text-xl font-bold tracking-tight text-white leading-none'>
-              ValuuttaVahti
+              Valuutta muuntaja
             </h1>
             <span className='text-[10px] font-semibold tracking-widest uppercase text-emerald-400'>
-              Reaaliaikainen valuuttamuunnin
+              näet ajantasaiset kurssit EKP:ltä
             </span>
           </div>
         </div>
@@ -145,11 +145,11 @@ export default function App() {
       </div>
       </header>
       <main className='max-w-5xl mx-auto px-6 py-8 space-y-8'>
-        <section className='relative rounded-3xl border border-slate-800/90 bg-gradient-to-b from-[#0d1522] to-[#090e18] p-6 sm:p-10 shadow-2xl'>
+        <section className='relative rounded-3xl border border-slate-800/90 bg-[#0b111c] p-6 sm:p-10 shadow-xl'>
           <div className='mb-6'>
             <h2 className='text-2xl sm:text-3xl font-extrabold text-white mb-2'>
               Muunna valuuttoja{' '}
-              <span className='bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent'>
+              <span className='text-emerald-400'>
                 ajantasaisilla kursseilla
               </span>
             </h2>
@@ -211,7 +211,7 @@ export default function App() {
                 <select
                   value={toCurrency}
                   onChange={(e) => setToCurrency(e.target.value)}
-                  className='bg-slate-900 border-l border-slate-800 px-4 py-3.5 font-bold text-cyan-400 focus:outline-none cursor-pointer'
+                  className='bg-slate-900 border-l border-slate-800 px-4 py-3.5 font-bold text-sky-400 focus:outline-none cursor-pointer'
                  >
                   {availableCurrencies.map((code) => (
                     <option key={code} value={code}>
@@ -236,7 +236,7 @@ export default function App() {
             <button
               type='button'
               onClick={handleSaveConversion}
-              className='px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-950 bg-gradient-to-r from-emerald-400 to-teal-400 hover:opacity-90 transition cursor-pointer shadow-lg shadow-emerald-500/15'
+              className='px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-950 bg-emerald-400 hover:bg-emerald-300 transition cursor-pointer'
             >
               + Tallenna muunnos muistiin
             </button>
@@ -260,7 +260,7 @@ export default function App() {
                         <div className='flex-1 h-2.5 bg-slate-900 rounded-full overflow-hidden'>
                           <div
                             style={{ width: `${percentage}%`}}
-                            className='h-full bg-gradient-to-r from-emerald-500 to-cyan-400 rounded-full transition-all duration-500'
+                            className='h-full bg-emerald-500 rounded-full transition-all duration-500'
                             />
                           </div>
                           <span className='w-16 text-right font-mono font-semibold text-slate-200'>
@@ -348,5 +348,3 @@ export default function App() {
     </div>
   );
 }
-
-
