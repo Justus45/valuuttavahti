@@ -1,6 +1,6 @@
 // Viten kehityspalvelimen proxy-polku, joka ohjaa pyynnöt Frankfurter API:lle
 // (Euroopan keskuspankin valuuttakurssit, ei vaadi API-avainta)
-const BASE_URL = '/frankfurter';
+const BASE_URL = import.meta.env.DEV ? '/frankfurter' : 'https://api.frankfurter.app';
 
 // Hakee ajantasaiset valuuttakurssit valitulle lähtövaluutalle
 export const getLatestRates = async (base = 'EUR') => {
